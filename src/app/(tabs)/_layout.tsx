@@ -1,11 +1,16 @@
 import { Tabs } from "expo-router";
-import { Text, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
-function TabIcon({ icon, focused }: { icon: string; focused: boolean }) {
+type TabIcon = keyof typeof Ionicons.glyphMap;
+
+function TabIcon({ name, focused }: { name: TabIcon; focused: boolean }) {
   return (
-    <Text style={[styles.tabIcon, focused && styles.tabIconFocused]}>
-      {icon}
-    </Text>
+    <Ionicons
+      name={focused ? (name.replace("-outline", "") as TabIcon) : name}
+      size={26}
+      color="#262626"
+    />
   );
 }
 
@@ -16,13 +21,15 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: styles.tabBar,
         tabBarShowLabel: false,
+        tabBarActiveTintColor: "#262626",
+        tabBarInactiveTintColor: "#262626",
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon icon="🏠" focused={focused} />
+            <TabIcon name={focused ? "home" : "home-outline"} focused={focused} />
           ),
         }}
       />
@@ -30,7 +37,7 @@ export default function TabLayout() {
         name="search"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon icon="🔍" focused={focused} />
+            <TabIcon name={focused ? "search" : "search-outline"} focused={focused} />
           ),
         }}
       />
@@ -38,7 +45,7 @@ export default function TabLayout() {
         name="reels"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon icon="🎬" focused={focused} />
+            <TabIcon name={focused ? "videocam" : "videocam-outline"} focused={focused} />
           ),
         }}
       />
@@ -46,7 +53,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon icon="👤" focused={focused} />
+            <TabIcon name={focused ? "person" : "person-outline"} focused={focused} />
           ),
         }}
       />
@@ -61,12 +68,5 @@ const styles = StyleSheet.create({
     borderTopColor: "#dbdbdb",
     paddingTop: 6,
     height: 54,
-  },
-  tabIcon: {
-    fontSize: 24,
-    opacity: 0.4,
-  },
-  tabIconFocused: {
-    opacity: 1,
   },
 });

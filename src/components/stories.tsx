@@ -1,15 +1,62 @@
 import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+
+const INSTA_GRADIENT: readonly [string, string, string, string] = [
+  "#FCAF45",
+  "#E1306C",
+  "#833AB4",
+  "#405DE6",
+] as const;
 
 const STORIES = [
-  { id: "1", username: "Your Story", isPlus: true, color: "#ccc" },
-  { id: "2", username: "alex", color: "#E1306C" },
-  { id: "3", username: "jessica", color: "#833AB4" },
-  { id: "4", username: "marcus", color: "#FCAF45" },
-  { id: "5", username: "sarah", color: "#00C6FF" },
-  { id: "6", username: "david", color: "#405DE6" },
-  { id: "7", username: "emma", color: "#E1306C" },
-  { id: "8", username: "chris", color: "#5851DB" },
+  { id: "1", username: "Your story", isPlus: true },
+  { id: "2", username: "alex", emoji: "😎" },
+  { id: "3", username: "jessica", emoji: "✨" },
+  { id: "4", username: "marcus", emoji: "🎸" },
+  { id: "5", username: "sarah", emoji: "🎨" },
+  { id: "6", username: "david", emoji: "🏃" },
+  { id: "7", username: "emma", emoji: "🌸" },
+  { id: "8", username: "chris", emoji: "📸" },
+  { id: "9", username: "luna", emoji: "🌙" },
+  { id: "10", username: "max", emoji: "🎮" },
 ];
+
+function StoryAvatar({
+  emoji,
+  isPlus,
+}: {
+  emoji?: string;
+  isPlus?: boolean;
+}) {
+  const inner = (
+    <View style={styles.avatarInner}>
+      {isPlus ? (
+        <View style={styles.plusCircle}>
+          <Text style={styles.plusText}>+</Text>
+        </View>
+      ) : (
+        <Text style={styles.avatarEmoji}>{emoji}</Text>
+      )}
+    </View>
+  );
+
+  if (isPlus) {
+    return (
+      <View style={[styles.ring, styles.ringGray]}>{inner}</View>
+    );
+  }
+
+  return (
+    <LinearGradient
+      colors={INSTA_GRADIENT}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.ring}
+    >
+      {inner}
+    </LinearGradient>
+  );
+}
 
 export default function Stories() {
   return (
@@ -20,29 +67,20 @@ export default function Stories() {
         contentContainerStyle={styles.scrollContent}
       >
         {STORIES.map((story) => (
-          <View key={story.id} style={styles.storyItem}>
-            <View
-              style={[
-                styles.avatarRing,
-                !story.isPlus && { borderColor: story.color },
-              ]}
-            >
-              <View
-                style={[
-                  styles.avatar,
-                  { backgroundColor: story.isPlus ? "#f0f0f0" : story.color },
-                ]}
-              >
-                {story.isPlus && <Text style={styles.plusIcon}>+</Text>}
-              </View>
-            </View>
-            {story.isPlus && <Text style={styles.plusLabel}>{story.username}</Text>}
+          <View key={story.id} style={styles.item}>
+            <StoryAvatar emoji={story.emoji} isPlus={story.isPlus} />
+            <Text style={styles.username} numberOfLines={1}>
+              {story.username}
+            </Text>
           </View>
         ))}
       </ScrollView>
     </View>
   );
 }
+
+const RING_SIZE = 68;
+const AVATAR_SIZE = 58;
 
 const styles = StyleSheet.create({
   container: {
@@ -55,36 +93,51 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 16,
   },
-  storyItem: {
+  item: {
     alignItems: "center",
     gap: 4,
+    width: 74,
   },
-  avatarRing: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    borderWidth: 3,
-    borderColor: "#dbdbdb",
+  ring: {
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+  ringGray: {
+    backgroundColor: "#dbdbdb",
+  },
+  avatarInner: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  avatarEmoji: {
+    fontSize: 26,
+  },
+  plusCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#0095F6",
     alignItems: "center",
     justifyContent: "center",
   },
-  plusIcon: {
-    fontSize: 24,
+  plusText: {
     color: "#fff",
-    fontWeight: "700",
-    marginTop: -2,
+    fontSize: 16,
+    fontWeight: "600",
+    marginTop: -1,
   },
-  plusLabel: {
+  username: {
     fontSize: 11,
     color: "#262626",
-    maxWidth: 68,
+    maxWidth: 74,
     textAlign: "center",
   },
 });

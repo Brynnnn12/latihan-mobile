@@ -1,64 +1,124 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+
+interface Comment {
+  username: string;
+  text: string;
+}
 
 interface PostProps {
   username: string;
-  avatarColor: string;
-  imageColor: string;
-  imageEmoji: string;
+  avatarEmoji: string;
+  gradient: [string, string, ...string[]];
   caption: string;
   likes: number;
-  comments: { username: string; text: string }[];
+  comments: Comment[];
   timestamp: string;
+  location?: string;
 }
 
 export default function Post({
   username,
-  avatarColor,
-  imageColor,
-  imageEmoji,
+  avatarEmoji,
+  gradient,
   caption,
   likes,
   comments,
   timestamp,
+  location,
 }: PostProps) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [likeCount, setLikeCount] = useState(likes);
+  const [showHeart, setShowHeart] = useState(false);
+
+  const handleDoubleTap = () => {
+    if (!liked) {
+      setLiked(true);
+      setLikeCount((p) => p + 1);
+    }
+    setShowHeart(true);
+    setTimeout(() => setShowHeart(false), 600);
+  };
+
+  const toggleLike = () => {
+    if (liked) {
+      setLiked(false);
+      setLikeCount((p) => p - 1);
+    } else {
+      setLiked(true);
+      setLikeCount((p) => p + 1);
+    }
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View style={[styles.avatar, { backgroundColor: avatarColor }]} />
-        <Text style={styles.username}>{username}</Text>
-        <Text style={styles.moreIcon}>•••</Text>
+        <View style={styles.headerLeft}>
+          <LinearGradient
+            colors={["#FCAF45", "#E1306C", "#833AB4", "#405DE6"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.headerRing}
+          >
+            <View style={styles.headerAvatar}>
+              <Text style={styles.headerEmoji}>{avatarEmoji}</Text>
+            </View>
+          </LinearGradient>
+          <View>
+            <Text style={styles.username}>{username}</Text>
+            {location && <Text style={styles.location}>{location}</Text>}
+          </View>
+        </View>
+        <TouchableOpacity>
+          <Ionicons name="ellipsis-horizontal" size={20} color="#262626" />
+        </TouchableOpacity>
       </View>
 
-      <View style={[styles.image, { backgroundColor: imageColor }]}>
-        <Text style={styles.imageEmoji}>{imageEmoji}</Text>
-      </View>
+      <TouchableOpacity activeOpacity={1} onPress={handleDoubleTap}>
+        <LinearGradient colors={gradient} style={styles.image}>
+          {showHeart && (
+            <Text style={styles.bigHeart}>❤️</Text>
+          )}
+        </LinearGradient>
+      </TouchableOpacity>
 
       <View style={styles.actions}>
         <View style={styles.leftActions}>
-          <TouchableOpacity onPress={() => setLiked(!liked)}>
-            <Text style={styles.actionIcon}>{liked ? "❤️" : "🤍"}</Text>
+          <TouchableOpacity onPress={toggleLike}>
+            <Ionicons
+              name={liked ? "heart" : "heart-outline"}
+              size={24}
+              color={liked ? "#ED4956" : "#262626"}
+            />
           </TouchableOpacity>
           <TouchableOpacity>
-            <Text style={styles.actionIcon}>💬</Text>
+            <Ionicons
+              name="chatbubble-outline"
+              size={22}
+              color="#262626"
+            />
           </TouchableOpacity>
           <TouchableOpacity>
-            <Text style={styles.actionIcon}>↗️</Text>
+            <Ionicons name="paper-plane-outline" size={22} color="#262626" />
           </TouchableOpacity>
         </View>
         <TouchableOpacity onPress={() => setSaved(!saved)}>
-          <Text style={styles.actionIcon}>{saved ? "🔖" : "🔖"}</Text>
+          <Ionicons
+            name={saved ? "bookmark" : "bookmark-outline"}
+            size={24}
+            color="#262626"
+          />
         </TouchableOpacity>
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.likes}>{liked ? likes + 1 : likes} likes</Text>
+        <Text style={styles.likes}>{likeCount.toLocaleString()} likes</Text>
 
         <View style={styles.captionRow}>
-          <Text style={styles.usernameInline}>{username}</Text>
+          <Text style={styles.captionUser}>{username}</Text>
           <Text style={styles.captionText}> {caption}</Text>
         </View>
 
@@ -70,8 +130,8 @@ export default function Post({
 
         {comments.slice(0, 2).map((comment, i) => (
           <View key={i} style={styles.commentRow}>
-            <Text style={styles.usernameInline}>{comment.username}</Text>
-            <Text style={styles.captionText}> {comment.text}</Text>
+            <Text style={styles.commentUser}>{comment.username}</Text>
+            <Text style={styles.commentText}> {comment.text}</Text>
           </View>
         ))}
 
@@ -81,33 +141,51 @@ export default function Post({
   );
 }
 
+const AVATAR_RING = 34;
+const AVATAR_INNER = 28;
+
 const styles = StyleSheet.create({
   container: {
     backgroundColor: "#fff",
-    marginBottom: 0,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    marginRight: 10,
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  headerRing: {
+    width: AVATAR_RING,
+    height: AVATAR_RING,
+    borderRadius: AVATAR_RING / 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerAvatar: {
+    width: AVATAR_INNER,
+    height: AVATAR_INNER,
+    borderRadius: AVATAR_INNER / 2,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerEmoji: {
+    fontSize: 14,
   },
   username: {
-    flex: 1,
     fontSize: 13,
     fontWeight: "600",
     color: "#262626",
   },
-  moreIcon: {
-    fontSize: 14,
-    color: "#262626",
-    letterSpacing: 1,
+  location: {
+    fontSize: 11,
+    color: "#8e8e8e",
   },
   image: {
     width: "100%",
@@ -115,8 +193,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  imageEmoji: {
-    fontSize: 64,
+  bigHeart: {
+    fontSize: 80,
+    opacity: 0.85,
   },
   actions: {
     flexDirection: "row",
@@ -127,9 +206,7 @@ const styles = StyleSheet.create({
   leftActions: {
     flexDirection: "row",
     gap: 14,
-  },
-  actionIcon: {
-    fontSize: 22,
+    alignItems: "center",
   },
   footer: {
     paddingHorizontal: 12,
@@ -138,7 +215,7 @@ const styles = StyleSheet.create({
   },
   likes: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     color: "#262626",
     marginBottom: 4,
   },
@@ -146,7 +223,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
   },
-  usernameInline: {
+  captionUser: {
     fontSize: 13,
     fontWeight: "600",
     color: "#262626",
@@ -165,6 +242,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     marginTop: 2,
+  },
+  commentUser: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#262626",
+  },
+  commentText: {
+    fontSize: 13,
+    color: "#262626",
   },
   timestamp: {
     fontSize: 10,

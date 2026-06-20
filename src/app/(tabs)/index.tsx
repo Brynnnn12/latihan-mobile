@@ -1,4 +1,6 @@
-import { FlatList, View, Text, StyleSheet } from "react-native";
+import { FlatList, View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Stories from "@/components/stories";
 import Post from "@/components/post";
 
@@ -6,80 +8,99 @@ const POSTS = [
   {
     id: "1",
     username: "alex",
-    avatarColor: "#E1306C",
-    imageColor: "#FF6B6B",
-    imageEmoji: "🌅",
-    caption: "Golden hour vibes! 🌇",
-    likes: 142,
+    avatarEmoji: "😎",
+    gradient: ["#FF6B6B", "#EE5A24"] as [string, string],
+    caption: "Golden hour hits different tonight 🌇",
+    likes: 1421,
     comments: [
-      { username: "jessica", text: "So beautiful!" },
+      { username: "jessica", text: "This is stunning! 🔥" },
       { username: "marcus", text: "Where is this?" },
+      { username: "sarah", text: "Dreamy ✨" },
     ],
     timestamp: "2 HOURS AGO",
+    location: "Malibu Beach",
   },
   {
     id: "2",
-    username: "jessica",
-    avatarColor: "#833AB4",
-    imageColor: "#4ECDC4",
-    imageEmoji: "🍜",
-    caption: "Homemade ramen session 🥟",
-    likes: 89,
+    username: "jessica.cooks",
+    avatarEmoji: "👩‍🍳",
+    gradient: ["#4ECDC4", "#2C8F88"] as [string, string],
+    caption: "Homemade ramen from scratch 🍜🥟",
+    likes: 3829,
     comments: [
-      { username: "sarah", text: "Recipe please! 🙏" },
-      { username: "david", text: "Looks amazing" },
-      { username: "alex", text: "I'm coming over!" },
+      { username: "sarah.art", text: "Recipe please! 🙏" },
+      { username: "david", text: "Looks incredible 🤤" },
     ],
     timestamp: "4 HOURS AGO",
   },
   {
     id: "3",
-    username: "marcus_",
-    avatarColor: "#FCAF45",
-    imageColor: "#A66CFF",
-    imageEmoji: "🎸",
-    caption: "New gear day!",
-    likes: 234,
+    username: "marcus.music",
+    avatarEmoji: "🎸",
+    gradient: ["#A66CFF", "#6C3CB0"] as [string, string],
+    caption: "New pedal day! The tone is unreal 🎶",
+    likes: 2104,
     comments: [
-      { username: "chris", text: "Nice setup!" },
+      { username: "chris", text: "Let me try it!" },
+      { username: "emma", text: "Sound demo please ⚡" },
     ],
     timestamp: "6 HOURS AGO",
   },
   {
     id: "4",
-    username: "sarah_design",
-    avatarColor: "#00C6FF",
-    imageColor: "#FFD166",
-    imageEmoji: "🎨",
-    caption: "Current project progress",
-    likes: 67,
+    username: "sarah.art",
+    avatarEmoji: "🎨",
+    gradient: ["#FFD166", "#F08A5D"] as [string, string],
+    caption: "Current WIP — oil on canvas, 48x36\"",
+    likes: 5671,
     comments: [
-      { username: "emma", text: "Love the colors!" },
-      { username: "jessica", text: "So talented 🔥" },
+      { username: "emma", text: "The colors are everything 🎭" },
+      { username: "jessica.cooks", text: "So talented 🔥" },
+      { username: "alex", text: "Museum quality!" },
     ],
     timestamp: "8 HOURS AGO",
   },
   {
     id: "5",
-    username: "chris_runs",
-    avatarColor: "#405DE6",
-    imageColor: "#2EC4B6",
-    imageEmoji: "🏃",
-    caption: "Morning run complete! 10k ✅",
-    likes: 178,
+    username: "chris.runs",
+    avatarEmoji: "🏃",
+    gradient: ["#2EC4B6", "#1A936F"] as [string, string],
+    caption: "Half marathon PR — 1:38! Who's next? 🏆",
+    likes: 4320,
     comments: [
-      { username: "marcus_", text: "Let's go!" },
-      { username: "david", text: "Pace?" },
+      { username: "david", text: "Let's gooo! 💪" },
+      { username: "luna", text: "Pace goals 🔥" },
     ],
     timestamp: "10 HOURS AGO",
+  },
+  {
+    id: "6",
+    username: "luna.captures",
+    avatarEmoji: "🌙",
+    gradient: ["#2C3E50", "#000000"] as [string, string],
+    caption: "Night city vibes 🌃📸",
+    likes: 8912,
+    comments: [
+      { username: "max", text: "What camera?" },
+      { username: "emma", text: "Moody. Love it." },
+    ],
+    timestamp: "12 HOURS AGO",
   },
 ];
 
 export default function FeedScreen() {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.logo}>Instagram</Text>
+        <View style={styles.headerRight}>
+          <TouchableOpacity>
+            <Ionicons name="heart-outline" size={24} color="#262626" />
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <Ionicons name="chatbubble-ellipses-outline" size={22} color="#262626" />
+          </TouchableOpacity>
+        </View>
       </View>
       <FlatList
         data={POSTS}
@@ -88,18 +109,18 @@ export default function FeedScreen() {
         renderItem={({ item }) => (
           <Post
             username={item.username}
-            avatarColor={item.avatarColor}
-            imageColor={item.imageColor}
-            imageEmoji={item.imageEmoji}
+            avatarEmoji={item.avatarEmoji}
+            gradient={item.gradient}
             caption={item.caption}
             likes={item.likes}
             comments={item.comments}
             timestamp={item.timestamp}
+            location={item.location}
           />
         )}
         showsVerticalScrollIndicator={false}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -109,18 +130,25 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   header: {
-    paddingTop: 54,
-    paddingBottom: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
+    paddingVertical: 10,
     borderBottomWidth: 0.5,
     borderBottomColor: "#dbdbdb",
     backgroundColor: "#fff",
   },
   logo: {
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: "700",
     fontStyle: "italic",
     color: "#262626",
-    letterSpacing: -0.5,
+    letterSpacing: -0.8,
+  },
+  headerRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
   },
 });

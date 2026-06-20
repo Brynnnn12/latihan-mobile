@@ -1,16 +1,25 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function ReelsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.logo}>Reels</Text>
-      </View>
-      <View style={styles.content}>
-        <Text style={styles.icon}>🎬</Text>
         <Text style={styles.title}>Reels</Text>
-        <Text style={styles.subtitle}>Coming soon</Text>
+        <TouchableOpacity>
+          <Ionicons name="camera-outline" size={24} color="#fff" />
+        </TouchableOpacity>
       </View>
+
+      <LinearGradient
+        colors={["#0F0C29", "#302B63", "#24243E"]}
+        style={styles.content}
+      >
+        <Ionicons name="videocam" size={72} color="#fff" style={styles.icon} />
+        <Text style={styles.bigText}>Reels</Text>
+        <Text style={styles.subText}>Coming soon</Text>
+      </LinearGradient>
     </View>
   );
 }
@@ -18,37 +27,43 @@ export default function ReelsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#000",
   },
   header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingTop: 54,
-    paddingBottom: 8,
+    paddingBottom: 12,
     paddingHorizontal: 16,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#dbdbdb",
   },
-  logo: {
+  title: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#262626",
+    color: "#fff",
   },
   content: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
   },
   icon: {
-    fontSize: 64,
-    opacity: 0.3,
+    opacity: 0.8,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: "600",
-    color: "#262626",
+  bigText: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#fff",
+    marginTop: 12,
   },
-  subtitle: {
+  subText: {
     fontSize: 14,
-    color: "#8e8e8e",
+    color: "rgba(255,255,255,0.6)",
+    marginTop: 4,
   },
 });
